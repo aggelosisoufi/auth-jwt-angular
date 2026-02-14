@@ -3,7 +3,7 @@
 
   <div class="auth-field-group">
     <div class="auth-field">
-      <label for="firstName">First name</label>
+      <label for="firstName">First name <span class="required">*</span></label>
       <input id="firstName" formControlName="firstName" placeholder="Enter your first name" />
 
       @if (form.controls.firstName.touched && form.controls.firstName.hasError('required')) {
@@ -16,7 +16,7 @@
     </div>
 
     <div class="auth-field">
-      <label for="lastName">Last name</label>
+      <label for="lastName">Last name <span class="required">*</span></label>
       <input id="lastName" formControlName="lastName" placeholder="Enter your last name" />
 
       @if (form.controls.lastName.touched && form.controls.lastName.hasError('required')) {
@@ -30,7 +30,7 @@
   </div>
 
   <div class="auth-field">
-    <label for="email">Email</label>
+    <label for="email">Email <span class="required">*</span></label>
     <input id="email" type="email" formControlName="email" placeholder="Enter your email" />
 
     @if (form.controls.email.touched && form.controls.email.hasError('required')) {
@@ -44,7 +44,7 @@
 
   <div class="auth-field">
     <label class="label-with-tooltip" for="password">
-      Password
+      Password <span class="required">*</span>
       <button type="button" class="tooltip-trigger" aria-label="Show password requirements">?</button>
       <span class="tooltip-content" role="tooltip">
         8-64 characters, at least one uppercase letter, one lowercase letter,

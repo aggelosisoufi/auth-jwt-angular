@@ -15,14 +15,7 @@
   </div>
 
   <div class="auth-field">
-    <label class="label-with-tooltip" for="password">
-      Password
-      <button type="button" class="tooltip-trigger" aria-label="Show password requirements">?</button>
-      <span class="tooltip-content" role="tooltip">
-        8-64 characters, at least one uppercase letter, one lowercase letter,
-        one number, one special character, and no spaces.
-      </span>
-    </label>
+    <label for="password">Password</label>
     <input id="password" type="password" formControlName="password" placeholder="Enter your password" />
 
     @if (form.controls.password.touched && form.controls.password.hasError('required')) {
