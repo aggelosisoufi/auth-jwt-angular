@@ -5,22 +5,61 @@
     <div class="auth-field">
       <label for="firstName">First name</label>
       <input id="firstName" formControlName="firstName" placeholder="Enter your first name" />
+
+      @if (form.controls.firstName.touched && form.controls.firstName.hasError('required')) {
+        <div class="field-error">First name is required.</div>
+      }
+
+      @if (form.controls.firstName.touched && form.controls.firstName.hasError('minlength')) {
+        <div class="field-error">First name must be at least 2 characters.</div>
+      }
     </div>
 
     <div class="auth-field">
       <label for="lastName">Last name</label>
       <input id="lastName" formControlName="lastName" placeholder="Enter your last name" />
+
+      @if (form.controls.lastName.touched && form.controls.lastName.hasError('required')) {
+        <div class="field-error">Last name is required.</div>
+      }
+
+      @if (form.controls.lastName.touched && form.controls.lastName.hasError('minlength')) {
+        <div class="field-error">Last name must be at least 2 characters.</div>
+      }
     </div>
   </div>
 
   <div class="auth-field">
     <label for="email">Email</label>
     <input id="email" type="email" formControlName="email" placeholder="Enter your email" />
+
+    @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+      <div class="field-error">Email is required.</div>
+    }
+
+    @if (form.controls.email.touched && form.controls.email.hasError('email')) {
+      <div class="field-error">Please enter a valid email address.</div>
+    }
   </div>
 
   <div class="auth-field">
-    <label for="password">Password</label>
-    <input id="password" type="password" formControlName="password" placeholder="Password (min 6)" />
+    <label class="label-with-tooltip" for="password">
+      Password
+      <button type="button" class="tooltip-trigger" aria-label="Show password requirements">?</button>
+      <span class="tooltip-content" role="tooltip">
+        8-64 characters, at least one uppercase letter, one lowercase letter,
+        one number, one special character, and no spaces.
+      </span>
+    </label>
+    <input id="password" type="password" formControlName="password" placeholder="Create a strong password" />
+
+    @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+      <div class="field-error">Password is required.</div>
+    }
+
+    @if (form.controls.password.touched && form.controls.password.hasError('backendPassword')) {
+      <div class="field-error">Please use a stronger password.</div>
+    }
   </div>
 
   <button type="submit" [disabled]="form.invalid || loading" class="auth-btn">

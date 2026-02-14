@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
+import { backendPasswordValidator } from '../../core/validators/password-strength.validator';
 
 @Component({
   selector: 'app-register',
@@ -22,11 +23,11 @@ export class RegisterComponent {
     firstName: ['', [Validators.required, Validators.minLength(2)]],
     lastName: ['', [Validators.required, Validators.minLength(2)]],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]],
+    password: ['', [Validators.required, backendPasswordValidator()]],
   });
 
   submit() {
-    if (this.form.invalid) return;
+    if (!this.form.valid) return;
     this.loading = true; this.msg = ''; this.error = '';
 
     this.auth.register(this.form.getRawValue()).subscribe({
