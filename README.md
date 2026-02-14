@@ -1,59 +1,152 @@
-# AuthApp
+# Angular JWT Auth (Cookie + CSRF)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.0.2.
+Standalone Angular 20 frontend for authentication with:
+- register and login forms
+- cookie-based JWT session handling
+- CSRF initialization on app startup
+- automatic refresh-token retry on `401`
 
-## Development server
+This app is configured to run with a backend API via Angular proxy (`/api` -> `http://localhost:8013`).
 
-To start a local development server, run:
+## Features
+
+- Standalone Angular architecture (`bootstrapApplication`, lazy loaded routes)
+- Reactive forms with validation for:
+  - `email`
+  - password strength (`8-64`, upper/lowercase, number, special char, no spaces)
+  - first and last name minimum length on registration
+- Auth API integration:
+  - `POST /api/auth/signup`
+  - `POST /api/auth/signin`
+  - `POST /api/auth/logout`
+  - `POST /api/auth/refresh-token`
+- Global HTTP interceptor:
+  - always sends `withCredentials: true`
+  - on `401`, attempts refresh then retries original request
+  - redirects to `/login` if refresh fails
+- CSRF bootstrap (`GET /api/csrf`) on app init
+- Dashboard demo fetch from protected endpoint (`GET /api/user`)
+
+## Environment
+
+Provided runtime/toolchain info:
+
+- Angular CLI: `20.1.6`
+- Node: `22.12.0`
+- Package Manager: `npm 11.6.1`
+- OS: `darwin arm64`
+
+Angular package set:
+
+- Angular: `20.1.7`
+- `@angular-devkit/architect`: `0.2001.6`
+- `@angular-devkit/core`: `20.1.6`
+- `@angular-devkit/schematics`: `20.1.6`
+- `@angular/build`: `20.1.6`
+- `@angular/cli`: `20.1.6`
+- `@schematics/angular`: `20.1.6`
+- `rxjs`: `7.8.2`
+- `typescript`: `5.8.3`
+- `zone.js`: `0.15.1`
+
+## Getting Started
+
+### 1. Install dependencies
 
 ```bash
-ng serve
+npm ci
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+### 2. Run the app
 
 ```bash
-ng generate component component-name
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+The app runs at `http://localhost:4200`.
 
-```bash
-ng generate --help
+### 3. Ensure backend is running
+
+Frontend proxy is configured in `proxy.conf.json`:
+
+```json
+{
+  "/api": {
+    "target": "http://localhost:8013",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  }
+}
 ```
 
-## Building
+So all frontend calls to `/api/*` are proxied to `http://localhost:8013/api/*`.
 
-To build the project run:
+## Available Scripts
 
-```bash
-ng build
+- `npm start`: start dev server with proxy config
+- `npm run build`: production build to `dist/`
+- `npm run watch`: development build in watch mode
+- `npm test`: unit tests (Karma)
+
+## Auth Flow
+
+1. App startup calls `CsrfService.initCsrf()` to initialize CSRF cookie.
+2. User logs in through `POST /api/auth/signin` with credentials.
+3. Backend issues auth cookies (HttpOnly/session cookies expected).
+4. Protected calls include cookies automatically (`withCredentials: true`).
+5. If a request returns `401`, interceptor calls `POST /api/auth/refresh-token`.
+6. If refresh succeeds, original request is retried once.
+7. If refresh fails, user is redirected to `/login`.
+
+## Backend Contract (Expected)
+
+This frontend expects the backend to provide:
+
+- `GET /api/csrf`
+  - returns `{ token, headerName, parameterName }`
+  - sets `XSRF-TOKEN` cookie
+- `POST /api/auth/signup`
+  - body: `{ firstName, lastName, email, password }`
+  - response: `{ message }`
+- `POST /api/auth/signin`
+  - body: `{ email, password }`
+  - response: `{ message }`
+  - sets auth cookies
+- `POST /api/auth/refresh-token`
+  - uses refresh cookie to rotate/renew access token cookie
+- `POST /api/auth/logout`
+  - clears auth cookies
+- `GET /api/user`
+  - returns current user data for dashboard
+
+## Project Structure
+
+```text
+src/
+  app/
+    core/
+      auth.guard.ts
+      auth.interceptor.ts
+      auth.service.ts
+      csrf.service.ts
+      validators/password-strength.validator.ts
+    features/
+      auth/
+        login.component.*
+        register.component.*
+      dashboard/
+        dashboard.component.*
+    app.config.ts
+    app.routes.ts
+    app.ts
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Notes
 
-## Running unit tests
+- `auth.guard.ts` currently allows navigation and does not block unauthenticated users yet. Route protection is mainly enforced by backend responses plus interceptor handling.
+- The project currently includes unit test setup (Karma/Jasmine). No e2e framework is configured by default.
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+## License
 
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+MIT (see `LICENSE`).
