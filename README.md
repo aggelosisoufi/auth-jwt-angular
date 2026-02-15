@@ -20,6 +20,11 @@ This app is configured to run with a backend API via Angular proxy (`/api` -> `h
   - `POST /api/auth/signin`
   - `POST /api/auth/logout`
   - `POST /api/auth/refresh-token`
+- Auth error handling:
+  - `429 Too Many Requests` for `/api/auth/signin` and `/api/auth/signup`
+    - reads `Retry-After` header and shows retry time in UI
+  - `409 Conflict` for duplicate signup email
+    - reads RFC7807 `ProblemDetail.detail` and shows backend message
 - Global HTTP interceptor:
   - always sends `withCredentials: true`
   - on `401`, attempts refresh then retries original request
@@ -109,10 +114,26 @@ This frontend expects the backend to provide:
 - `POST /api/auth/signup`
   - body: `{ firstName, lastName, email, password }`
   - response: `{ message }`
+  - possible conflict response (`409`):
+    - content type: `application/problem+json`
+    - body example:
+      ```json
+      {
+        "type": "https://example.com/problems/email-already-taken",
+        "title": "Email Already Taken",
+        "status": 409,
+        "detail": "Email is already taken!",
+        "instance": "/api/auth/signup",
+        "timestamp": "2026-02-15T16:44:14.780525+02:00"
+      }
+      ```
 - `POST /api/auth/signin`
   - body: `{ email, password }`
   - response: `{ message }`
   - sets auth cookies
+- `POST /api/auth/signin` and `POST /api/auth/signup` may return `429`
+  - response header: `Retry-After` (seconds or HTTP-date)
+  - response body: plain text (for example: `Too many requests`)
 - `POST /api/auth/refresh-token`
   - uses refresh cookie to rotate/renew access token cookie
 - `POST /api/auth/logout`
@@ -146,6 +167,7 @@ src/
 
 - `auth.guard.ts` currently allows navigation and does not block unauthenticated users yet. Route protection is mainly enforced by backend responses plus interceptor handling.
 - The project currently includes unit test setup (Karma/Jasmine). No e2e framework is configured by default.
+- If frontend and backend are on different origins (not behind the Angular proxy), expose `Retry-After` via CORS (`Access-Control-Expose-Headers: Retry-After`) so the UI can read it.
 
 ## License
 

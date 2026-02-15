@@ -30,8 +30,8 @@ export class LoginComponent {
 
     this.auth.login(this.form.getRawValue()).subscribe({
       next: () => this.router.navigate(['/dashboard']),
-      error: () => {
-        this.error = 'Invalid credentials';
+      error: (err: unknown) => {
+        this.error = this.auth.getAuthErrorMessage(err, 'Invalid credentials');
         this.loading = false;
       }
     });

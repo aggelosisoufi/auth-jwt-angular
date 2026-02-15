@@ -35,8 +35,8 @@ export class RegisterComponent {
         this.msg = resp.message;
         this.router.navigate(['/login']);
       },
-      error: () => {
-        this.error = 'Registration failed';
+      error: (err: unknown) => {
+        this.error = this.auth.getAuthErrorMessage(err, 'Registration failed');
         this.loading = false;
       }
     });
